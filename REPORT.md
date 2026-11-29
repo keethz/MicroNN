@@ -48,7 +48,7 @@ small and shared, data changes all the time (e.g., a photo library), and queries
    rebuild only when partitions grow too large. SQLite provides ACID transactions and snapshot reads.
 
 We turned the paper's statements into nine testable claims, each with a pass criterion fixed before running
-experiments ([PLAN.md](PLAN.md)):
+experiments:
 
 | # | Claim |
 |---|---|

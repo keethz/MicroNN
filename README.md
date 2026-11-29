@@ -3,7 +3,6 @@
 A scaled-down Python + SQLite re-implementation of *MicroNN: An On-device Disk-resident Updatable Vector Database* (Pound et al., SIGMOD-Companion '25), with experiments that test the paper's claims and two research extensions on filtered search: correlation-aware selectivity estimation (A) and adaptive filtered search (B).
 
 - [REPORT.md](REPORT.md) — the write-up for the re-implementation and research extension A (claims, results, verdicts)
-- [PLAN.md](PLAN.md) — the original plan and the pass/fail criterion for each claim
 - [results/NOTES.md](results/NOTES.md) — running lab notes, including bugs found along the way
 - [results/adaptive_synthetic-sift_100000_report.md](results/adaptive_synthetic-sift_100000_report.md) — adaptive filtered search results (research extension B)
 
