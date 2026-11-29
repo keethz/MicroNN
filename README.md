@@ -37,6 +37,24 @@ A paper's results are more trustworthy when someone else can reproduce them. Thi
 2. **Tests nine of its claims**, mainly on SIFT1M (1 million vectors). Six hold, one holds approximately, one holds partially and one does not hold in our Python version. For example, a search used about 10 MB of memory at 1 million vectors, and we found that it must read a consistent snapshot to stay correct during merges. See [REPORT.md](REPORT.md).
 3. **Goes beyond the paper** on filtered search, where its optimizer assumes filter conditions are independent. Real attributes are often related, which can mislead the choice of plan. Extension A estimates how many items match with correlation in mind. Extension B adapts the search while it runs, On SIFT1M it reached near-exact recall (0.999 or higher) faster than always filtering first, though slower than the optimizer's quicker, less accurate settings.
 
+## Setup
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip install -r requirements.txt
+.venv/bin/python -m pytest -q                    # all tests should pass
+```
+
+On Windows, use `.venv\Scripts\python` (or just `python`) wherever this README says `.venv/bin/python`.
+
+Datasets are not in the repo (they are too large). Put them under `data/`:
+
+| Dataset | Where to get it | Put it in |
+|---|---|---|
+| SIFT1M | http://corpus-texmex.irisa.fr/ (`sift.tar.gz`) | `data/sift/` |
+| GloVe-200 | http://ann-benchmarks.com/glove-200-angular.hdf5 (1,183,514 × 200, 10K queries, same as the paper's Table 2) | `data/glove/` |
+| GIST1M | http://corpus-texmex.irisa.fr/ (`gist.tar.gz`) | `data/gist/` |
+
 ## Reproducing the experiments (SIFT1M)
 
 Each step writes JSON and a log to `results/`. Run them in this order, since later steps reuse databases built
@@ -118,6 +136,36 @@ This claim is checked by the unit tests rather than a benchmark script.
 
 **Result:** adaptive search (e=1) reached 1.000 mean recall at 120 ms. Always pre-filtering also reached 1.000 but took 175 ms. The fastest optimizer setting took 32 ms with 0.873 recall. See [the report](results/adaptive_sift_1000000_report.md).
 
+## Reproducing the experiments (GloVe-200)
+
+The same scripts run on GloVe with `--dataset glove`. These runs were done on a Windows laptop, so compare
+ratios and recall with SIFT1M, not milliseconds. Full notes: [results/NOTES.md](results/NOTES.md) (Milestone 7).
+
+```bash
+python -m bench.exp_search   --dataset glove --n 1183514 --n-query 200 --runs 1
+python -m bench.exp_filter   --dataset glove --n 1183514 --n-query 50
+python -m bench.exp_research --dataset glove --n 1183514
+python -m bench.exp_adaptive --dataset glove --n 1183514
+python -m bench.exp_batch    --dataset glove --n 1183514 --n-query 512 --runs 1
+python -m bench.exp_updates  --dataset glove --n 1000000
+```
+
+| Claim | What we got on GloVe-200 | Verdict |
+|---|---|---|
+| 90% recall in under 7 ms | Recall 0.67 at nprobe 16; 0.92 needs nprobe 256 | Does not hold: GloVe is much harder to search than SIFT |
+| ~10 MB, ~100× less memory | 8.7 MB vs 1,575 MB (90–181× less) | Holds, more strongly than on SIFT |
+| Disk close to in-memory | About 7× slower, same gap as SIFT | Does not hold (in Python) |
+| Balanced partitions | Size std 905 → 16 (without balancing, 262 of 1,088 partitions are nearly empty) | Holds |
+| Pre/post-filter trade-off | Pre exact; post-filter recall never above 0.71 | Holds, but post is never accurate enough |
+| Optimizer picks the right plan | Picks post above 1% selectivity → recall 0.36–0.71 | Holds partially |
+| Batching | 92% less time per query at batch 1024 | Holds, much stronger |
+| Updates | 53–199 ms with merges; 1.6 s if never merged | Holds, if merged |
+
+**Extensions on GloVe.** Extension A fixes the estimates (correlated filters: 18× median error → about 1×), but better
+estimates did not give better plans here (60% vs 52% of queries on target), a negative result that supports the SIFT
+finding. Extension B reached 97% of queries at recall ≥ 0.9, 20% faster than always pre-filtering, but fell back to
+pre-filter on 31 of 35 filters because GloVe does not cluster well.
+
 ### Plots and tables
 
 ```bash
@@ -139,6 +187,19 @@ This claim is checked by the unit tests rather than a benchmark script.
 ```bash
 .venv/bin/python -m bench.analyze_adaptive results/adaptive_sift_1000000.json
 ```
-
 Every script also accepts `--dataset synthetic --n 100000` for a quick run without downloading SIFT, or
 `--dataset synthetic-sift` for synthetic data at SIFT1M's recall/nprobe operating point (use `--nprobe 10`).
+
+## Team contributions
+
+**Keerthana Sudheer** — _to fill in_
+
+**Aishwarya Ramanath Shanbhag** — Designed and built research extension B, adaptive filtered search
+(`plan="adaptive"` in `micronn/index.py`), which decides between pre- and post-filtering while the query runs,
+together with its tests, experiment and analysis scripts, and a SIFT-like synthetic benchmark. Set up the GloVe-200
+dataset to match the paper, ran all of the paper's experiments and both research extensions on it, and documented
+the results. Made the benchmark scripts run on Windows. Wrote the project proposal and the Milestone 1 status report,
+and drew the architecture diagram.
+
+**Anushka Siri Raghunandan** — _to fill in_
+

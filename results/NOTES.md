@@ -112,7 +112,7 @@ Run (SIFT-like synthetic, since SIFT1M was not available on this machine):
 `python -m bench.analyze_adaptive results/adaptive_synthetic-sift_100000.json`
 (tables `adaptive_synthetic-sift_100000_report.md`, plot `adaptive_synthetic-sift_100000_tradeoff.png`).
 `synthetic-sift` = Gaussian mixture with spread 1.2: ~95% unfiltered recall@100 while probing ~3% of
-partitions, the same operating point as SIFT1M at nprobe=32. **To do: rerun on SIFT1M (nprobe=32).**
+partitions, the same operating point as SIFT1M at nprobe=32. **SIFT1M rerun: see below.**
 
 **Question.** Extension A showed the optimizer's weak link is predicting post-filter recall *before* the
 query runs (even exact selectivity picks the best plan only ~83% of the time). Can the plan be decided

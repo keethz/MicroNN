@@ -58,7 +58,7 @@ def main():
         print(f"[sweep] nprobe={nprobe:3d} recall={row['recall']:.4f} median={row['median_ms']:.2f}ms p95={row['p95_ms']:.2f}ms", flush=True)
     db.close()
     out = os.path.join(RESULTS, f"gist_sweep_{args.n}.json")
-    with open(out, "w") as fh:
+    with open(out, "w", encoding="utf-8") as fh:
         json.dump(dict(dataset=dataset, n=args.n, n_query=args.n_query, k=K,
                        dim=base.shape[1], build_s=build_s, sweep=rows), fh, indent=1)
     print("wrote", out)
