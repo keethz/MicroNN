@@ -1,0 +1,114 @@
+{
+  "recall_guided": {
+    "threshold": 0.9,
+    "trials": [
+      {
+        "threshold": 0.5,
+        "stopped_queries": 149,
+        "failed_queries": 132,
+        "empirical_miss_rate": 0.8859060402684564
+      },
+      {
+        "threshold": 0.6,
+        "stopped_queries": 149,
+        "failed_queries": 129,
+        "empirical_miss_rate": 0.8657718120805369
+      },
+      {
+        "threshold": 0.7,
+        "stopped_queries": 149,
+        "failed_queries": 124,
+        "empirical_miss_rate": 0.8322147651006712
+      },
+      {
+        "threshold": 0.8,
+        "stopped_queries": 149,
+        "failed_queries": 93,
+        "empirical_miss_rate": 0.6241610738255033
+      },
+      {
+        "threshold": 0.9,
+        "stopped_queries": 149,
+        "failed_queries": 6,
+        "empirical_miss_rate": 0.040268456375838924
+      },
+      {
+        "threshold": 0.95,
+        "stopped_queries": 149,
+        "failed_queries": 0,
+        "empirical_miss_rate": 0.0
+      },
+      {
+        "threshold": 0.98,
+        "stopped_queries": 149,
+        "failed_queries": 0,
+        "empirical_miss_rate": 0.0
+      },
+      {
+        "threshold": 0.99,
+        "stopped_queries": 149,
+        "failed_queries": 0,
+        "empirical_miss_rate": 0.0
+      }
+    ],
+    "min_queries": 30,
+    "max_miss_rate": 0.05,
+    "warning": "Empirical calibration only; evaluate untouched test queries."
+  },
+  "recall_no_geometry": {
+    "threshold": 0.95,
+    "trials": [
+      {
+        "threshold": 0.5,
+        "stopped_queries": 149,
+        "failed_queries": 132,
+        "empirical_miss_rate": 0.8859060402684564
+      },
+      {
+        "threshold": 0.6,
+        "stopped_queries": 149,
+        "failed_queries": 129,
+        "empirical_miss_rate": 0.8657718120805369
+      },
+      {
+        "threshold": 0.7,
+        "stopped_queries": 149,
+        "failed_queries": 125,
+        "empirical_miss_rate": 0.8389261744966443
+      },
+      {
+        "threshold": 0.8,
+        "stopped_queries": 149,
+        "failed_queries": 99,
+        "empirical_miss_rate": 0.6644295302013423
+      },
+      {
+        "threshold": 0.9,
+        "stopped_queries": 149,
+        "failed_queries": 8,
+        "empirical_miss_rate": 0.053691275167785234
+      },
+      {
+        "threshold": 0.95,
+        "stopped_queries": 149,
+        "failed_queries": 0,
+        "empirical_miss_rate": 0.0
+      },
+      {
+        "threshold": 0.98,
+        "stopped_queries": 149,
+        "failed_queries": 0,
+        "empirical_miss_rate": 0.0
+      },
+      {
+        "threshold": 0.99,
+        "stopped_queries": 149,
+        "failed_queries": 0,
+        "empirical_miss_rate": 0.0
+      }
+    ],
+    "min_queries": 30,
+    "max_miss_rate": 0.05,
+    "warning": "Empirical calibration only; evaluate untouched test queries."
+  }
+}
