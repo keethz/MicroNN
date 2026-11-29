@@ -1,0 +1,72 @@
+[
+  {
+    "strategy": "adaptive",
+    "median_ms": 31.09874999790918,
+    "p95_ms": 156.47274840011963,
+    "mean_recall": 0.9939414141414142,
+    "target_fraction": 0.9791919191919192,
+    "target_ci": [
+      0.9733333333333334,
+      0.9846464646464645
+    ],
+    "mean_partitions": 13.158383838383838,
+    "fallback_fraction": 0.8585858585858586,
+    "mean_predictor_ms": 0.0
+  },
+  {
+    "strategy": "post",
+    "median_ms": 9.112916493904777,
+    "p95_ms": 18.16948535561096,
+    "mean_recall": 0.2913759893305348,
+    "target_fraction": 0.039797979797979804,
+    "target_ci": [
+      0.019797979797979797,
+      0.06202020202020202
+    ],
+    "mean_partitions": 8.0,
+    "fallback_fraction": 0.0,
+    "mean_predictor_ms": 0.0
+  },
+  {
+    "strategy": "pre",
+    "median_ms": 20.074291503988206,
+    "p95_ms": 290.846612644964,
+    "mean_recall": 0.9999757575757576,
+    "target_fraction": 1.0,
+    "target_ci": [
+      1.0,
+      1.0
+    ],
+    "mean_partitions": 0.0,
+    "fallback_fraction": 0.0,
+    "mean_predictor_ms": 0.0
+  },
+  {
+    "strategy": "recall_guided",
+    "median_ms": 44.867167016491294,
+    "p95_ms": 146.53431003680453,
+    "mean_recall": 0.9948141414141414,
+    "target_fraction": 0.9993939393939394,
+    "target_ci": [
+      0.9985858585858586,
+      1.0
+    ],
+    "mean_partitions": 44.754747474747475,
+    "fallback_fraction": 0.5832323232323232,
+    "mean_predictor_ms": 0.44548884438082686
+  },
+  {
+    "strategy": "recall_no_geometry",
+    "median_ms": 63.112771007581614,
+    "p95_ms": 160.25068109302083,
+    "mean_recall": 0.9984242424242425,
+    "target_fraction": 1.0,
+    "target_ci": [
+      1.0,
+      1.0
+    ],
+    "mean_partitions": 55.61050505050505,
+    "fallback_fraction": 0.5832323232323232,
+    "mean_predictor_ms": 0.5413038157587494
+  }
+]
