@@ -187,6 +187,8 @@ pre-filter on 31 of 35 filters because GloVe does not cluster well.
 ```bash
 .venv/bin/python -m bench.analyze_adaptive results/adaptive_sift_1000000.json
 ```
+Every script also accepts `--dataset synthetic --n 100000` for a quick run without downloading SIFT, or
+`--dataset synthetic-sift` for synthetic data at SIFT1M's recall/nprobe operating point (use `--nprobe 10`).
 
 ## Team contributions
 
@@ -200,5 +202,4 @@ the results. Made the benchmark scripts run on Windows. Wrote the project propos
 and drew the architecture diagram.
 
 **Anushka Siri Raghunandan** — _to fill in_
-Every script also accepts `--dataset synthetic --n 100000` for a quick run without downloading SIFT, or
-`--dataset synthetic-sift` for synthetic data at SIFT1M's recall/nprobe operating point (use `--nprobe 10`).
+
