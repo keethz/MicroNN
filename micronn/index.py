@@ -1,4 +1,4 @@
-"""MicroNN index: IVF partitions stored in SQLite (PLAN.md sections 2-3).
+"""MicroNN index: IVF partitions stored in SQLite.
 
 Lifecycle:
   db = MicroNN.create(path, dim, attributes)
@@ -7,11 +7,13 @@ Lifecycle:
   db.search(q, k, nprobe)       # probes nearest partitions + always scans delta
   db.analyze()                  # attribute statistics for the filter optimizer
   db.search(q, k, nprobe, filter=[eq("city", "Seattle")])   # hybrid query, plan="auto"|"pre"|"post"
-  db.add(...); db.delete(...); db.maintain(policy)          # updates (PLAN.md section 6)
+  db.add(...); db.delete(...); db.maintain(policy)          # updates
 
 Every search runs inside one read transaction, so it sees a single WAL snapshot even while
 another connection inserts, merges or rebuilds. The `epoch` meta key changes whenever
 partitions are rewritten; a reader that sees a new epoch reloads its cached centroids.
+
+Contributor : Keerthana, Aishwarya
 """
 import contextlib
 import json
@@ -146,7 +148,7 @@ class MicroNN:
                 self.store.set_meta("cost_model", json.dumps(asdict(calibrate(self))))
         self._load_optimizer()
 
-    # ---------- writes ----------
+    
     def add(self, vids: Sequence[int], vecs: np.ndarray,
             attrs: Optional[Sequence[Sequence]] = None, batch_size: int = 10_000) -> None:
         vecs = np.asarray(vecs, dtype=DTYPE)
@@ -224,6 +226,16 @@ class MicroNN:
     def _bump_epoch(self) -> None:
         self.store.set_meta("epoch", int(self.store.get_meta("epoch") or 0) + 1)
 
+        
+    def probe(self, q: np.ndarray, nprobe: int) -> np.ndarray:
+        """Partition ids of the nprobe centroids nearest to q."""
+        if self._centroids is None:
+            return np.empty(0, dtype=np.int64)
+        d = sqdist(q[None, :], self._centroids, self._c_sq)[0]
+        return self._centroid_ids[topk(d, min(nprobe, len(d)))]
+
+
+    
     def build(self, n_partitions: Optional[int] = None, n_epochs: int = 3, balance: float = 0.0,
               batch_size: int = 10_000, seed: int = 0) -> BuildStats:
         """(Re)cluster every vector (indexed + delta) and rewrite the partitions.
@@ -245,9 +257,11 @@ class MicroNN:
         sizes = np.zeros(k)
 
         reader = sqlite3.connect(self.store.path)
-        reader.execute("BEGIN")  # pin the snapshot we are about to rewrite
-        cur = reader.execute("SELECT vid, vec FROM vectors UNION ALL SELECT vid, vec FROM delta")
         with self.store.transaction() as conn:
+            # Pin the snapshot only after taking the write lock: a row committed between the
+            # two would be deleted below without ever being rewritten.
+            reader.execute("BEGIN")
+            cur = reader.execute("SELECT vid, vec FROM vectors UNION ALL SELECT vid, vec FROM delta")
             conn.execute("DELETE FROM vectors")
             conn.execute("DELETE FROM delta")
             seen = 0
@@ -273,14 +287,7 @@ class MicroNN:
         return BuildStats(n_vectors=n, n_partitions=k, seconds=time.perf_counter() - t0,
                           sizes=sizes.astype(int))
 
-    # ---------- reads ----------
-    def probe(self, q: np.ndarray, nprobe: int) -> np.ndarray:
-        """Partition ids of the nprobe centroids nearest to q."""
-        if self._centroids is None:
-            return np.empty(0, dtype=np.int64)
-        d = sqdist(q[None, :], self._centroids, self._c_sq)[0]
-        return self._centroid_ids[topk(d, min(nprobe, len(d)))]
-
+    
     def search(self, q: np.ndarray, k: int = 100, nprobe: int = 8,
                filter: Optional[Filter] = None, plan: str = "auto",
                stats: Optional[SearchStats] = None) -> Tuple[np.ndarray, np.ndarray]:
@@ -361,6 +368,8 @@ class MicroNN:
         st.partitions_probed += len(pids)
         return best_v, best_d
 
+
+    
     # ---------- adaptive filtered search (research extension B) ----------
     # Defaults for plan="adaptive"; change on the instance to experiment.
     adaptive_expand: float = 1.0     # scan expand * nprobe / (observed local selectivity) partitions

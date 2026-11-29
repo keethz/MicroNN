@@ -1,7 +1,9 @@
-"""Mini-batch k-means with a cluster-size balance penalty (PLAN.md section 2).
+"""Mini-batch k-means with a cluster-size balance penalty.
 
 Data is consumed as a stream of (vids, X) batches, so memory depends on the batch size,
-the init sample and k -- never on the dataset size N (claim C4).
+the init sample and k -- never on the dataset size N (the claim that the index builds in bounded memory).
+
+Contributor : Keerthana Sudheer
 """
 from typing import Callable, Iterator, Optional, Tuple
 
@@ -9,15 +11,20 @@ import numpy as np
 
 BatchStream = Callable[[], Iterator[Tuple[np.ndarray, np.ndarray]]]
 
+#Picks well-spread starting centers from that sample
+def kmeans_pp(x: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
+    centers = np.empty((k, x.shape[1]), dtype=np.float32)
+    centers[0] = x[rng.integers(len(x))]
+    closest = sqdist(x, centers[:1])[:, 0]
+    for i in range(1, k):
+        p = closest / closest.sum() if closest.sum() > 0 else None
+        centers[i] = x[rng.choice(len(x), p=p)]
+        closest = np.minimum(closest, sqdist(x, centers[i:i + 1])[:, 0])
+    return centers
 
-def sqdist(x: np.ndarray, c: np.ndarray, c_sq: Optional[np.ndarray] = None) -> np.ndarray:
-    """Squared L2 distances, shape (len(x), len(c))."""
-    if c_sq is None:
-        c_sq = (c ** 2).sum(1)
-    d = (x ** 2).sum(1, keepdims=True) - 2 * x @ c.T + c_sq[None, :]
-    return np.maximum(d, 0, out=d)
 
 
+"""Puts each vector in the nearest bucket, with a penalty for buckets that are already crowded"""
 def balanced_assign(d: np.ndarray, sizes: np.ndarray, expected: float, lam: float) -> np.ndarray:
     """Assign each row to argmin_j d_ij + lam * scale * sizes_j / expected.
 
@@ -41,6 +48,16 @@ def balanced_assign(d: np.ndarray, sizes: np.ndarray, expected: float, lam: floa
     return out
 
 
+#Measures how far each vector is from each bucket center
+def sqdist(x: np.ndarray, c: np.ndarray, c_sq: Optional[np.ndarray] = None) -> np.ndarray:
+    """Squared L2 distances, shape (len(x), len(c))."""
+    if c_sq is None:
+        c_sq = (c ** 2).sum(1)
+    d = (x ** 2).sum(1, keepdims=True) - 2 * x @ c.T + c_sq[None, :]
+    return np.maximum(d, 0, out=d)
+    
+
+#Takes a fair random sample from the data without loading it all
 def _reservoir_sample(stream: BatchStream, size: int, rng: np.random.Generator) -> Tuple[np.ndarray, int]:
     sample, seen = None, 0
     for _, x in stream():
@@ -61,17 +78,8 @@ def _reservoir_sample(stream: BatchStream, size: int, rng: np.random.Generator) 
     return sample[:min(seen, size)], seen
 
 
-def kmeans_pp(x: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
-    centers = np.empty((k, x.shape[1]), dtype=np.float32)
-    centers[0] = x[rng.integers(len(x))]
-    closest = sqdist(x, centers[:1])[:, 0]
-    for i in range(1, k):
-        p = closest / closest.sum() if closest.sum() > 0 else None
-        centers[i] = x[rng.choice(len(x), p=p)]
-        closest = np.minimum(closest, sqdist(x, centers[i:i + 1])[:, 0])
-    return centers
 
-
+"""The main routine that picks starting centers, then nudges them batch by batch, and reseeds empty buckets"""
 def minibatch_kmeans(stream: BatchStream, k: int, n_epochs: int = 3, balance: float = 0.0,
                      init_sample: Optional[int] = None, seed: int = 0) -> Tuple[np.ndarray, int]:
     """Sculley-style mini-batch k-means. `stream()` must yield a fresh pass over the data.

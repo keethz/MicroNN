@@ -1,4 +1,4 @@
-"""Baselines for the validation experiments (PLAN.md section 7)."""
+"""Baselines for the validation experiments."""
 from typing import Tuple
 
 import numpy as np
@@ -12,7 +12,8 @@ class InMemoryIVF:
     """Same IVF algorithm as MicroNN with every partition held in RAM as NumPy arrays.
 
     Built from an existing MicroNN index so both systems share identical centroids and
-    assignments; any latency/memory difference is then due to storage alone (claims C2, C3).
+    assignments; any latency/memory difference is then due to storage alone (the claims that disk-resident search
+    uses far less memory than in-memory, at close to the same latency).
     """
 
     def __init__(self, db: MicroNN):

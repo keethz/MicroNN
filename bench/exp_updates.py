@@ -1,4 +1,4 @@
-"""Experiment for claim C8: updates via the delta store keep queries fast and correct.
+"""Experiment for the claim that updates via the delta store keep queries fast and correct.
 
 Start from an index over half the data, then insert the other half in batches under three
 maintenance policies, measuring query latency/recall (against exact answers over the vectors

@@ -1,4 +1,4 @@
-"""Plots for claims C7 (batch_*.json) and C8 (updates_*.json).
+"""Plots for batched queries (batch_*.json) and updates (updates_*.json).
 
   .venv/bin/python -m bench.plot_updates results/batch_sift_1000000.json results/updates_sift_1000000.json
 """
@@ -33,7 +33,7 @@ def batch_plot(res, out):
     ax.set_yscale("log")
     ax.set_xlabel("batch size (queries)")
     ax.set_ylabel("average latency per query (ms, log)")
-    ax.set_title(f"C7 — batched queries ({res['dataset']}, N={res['n']:,})", loc="left", fontsize=11)
+    ax.set_title(f"Batched queries ({res['dataset']}, N={res['n']:,})", loc="left", fontsize=11)
     ax.legend(frameon=False, loc="lower left")
     fig.tight_layout()
     fig.savefig(out, dpi=160)
@@ -58,7 +58,7 @@ def updates_plot(res, out):
         axes[0, col].legend(frameon=False, fontsize=8, loc="upper left")
     axes[0, 0].set_ylabel("median latency (ms, log)")
     axes[1, 0].set_ylabel("recall@100")
-    fig.suptitle(f"C8 — queries during inserts ({res['dataset']}, nprobe={res['nprobe']})",
+    fig.suptitle(f"Queries during inserts ({res['dataset']}, nprobe={res['nprobe']})",
                  x=0.01, ha="left", fontsize=11)
     fig.tight_layout()
     fig.savefig(out, dpi=160)

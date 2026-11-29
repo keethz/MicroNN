@@ -1,6 +1,6 @@
 """Focused GIST1M experiment: build once and sweep recall versus nprobe.
 
-This is intentionally smaller than exp_search: it does not run the paper's C1-C4
+This is intentionally smaller than exp_search: it does not run speed, memory and index-build
 memory, scaling, balance, or in-memory-baseline experiments.
 
 Example (GIST1M prefix):

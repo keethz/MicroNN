@@ -1,6 +1,6 @@
 """SQLite storage layer for MicroNN.
 
-Tables (see PLAN.md section 1):
+Tables:
   vectors    clustered by (partition_id, vid) so each IVF partition is contiguous on disk
   centroids  one row per partition
   delta      newly inserted vectors not yet merged into a partition

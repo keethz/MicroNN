@@ -1,4 +1,4 @@
-"""Experiment for claim C7: batching cuts average per-query latency (~33% at batch 1024).
+"""Experiment for the claim that batching cuts average per-query latency (~33% at batch 1024).
 
   .venv/bin/python -m bench.exp_batch --dataset sift --n 1000000
 """

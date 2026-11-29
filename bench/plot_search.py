@@ -1,4 +1,4 @@
-"""Plots for results/search_*.json (claims C1-C4).
+"""Plots for results/search_*.json (speed, memory and index build).
 
   .venv/bin/python -m bench.plot_search results/search_synthetic_100000.json
 """
@@ -49,7 +49,7 @@ def recall_latency(res, out):
     ax.set_yscale("log")
     ax.set_xlabel("recall@100")
     ax.set_ylabel("median query latency (ms, log)")
-    ax.set_title(f"C1/C3 — latency vs recall ({res['dataset']}, N={res['n']:,})", loc="left", fontsize=11)
+    ax.set_title(f"Latency vs recall ({res['dataset']}, N={res['n']:,})", loc="left", fontsize=11)
     ax.legend(frameon=False, loc="upper left")
     fig.tight_layout()
     fig.savefig(out, dpi=160)
@@ -69,7 +69,7 @@ def memory_scaling(res, out):
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v/1e3:,.0f}K"))
     ax.set_xlabel("vectors in index (N)")
     ax.set_ylabel("peak query-time memory (MiB, log)")
-    ax.set_title(f"C2 — memory vs N at nprobe={res['nprobe90']}", loc="left", fontsize=11)
+    ax.set_title(f"Memory vs N at nprobe={res['nprobe90']}", loc="left", fontsize=11)
     ax.legend(frameon=False, loc="upper left")
     ax.set_xlim(right=max(m["n"] for m in res["memory"]) * 1.25)
     fig.tight_layout()
@@ -88,7 +88,7 @@ def partition_sizes(res, out):
         ax.set_title(f"{title}\nstd={b['size_std']:.0f}, max={b['size_max']}", loc="left", fontsize=10)
         ax.set_xlabel("vectors per partition")
     axes[0].set_ylabel("partitions")
-    fig.suptitle(f"C4 — partition sizes (k={builds[0.0]['n_partitions']})", x=0.01, ha="left", fontsize=11)
+    fig.suptitle(f"Partition sizes (k={builds[0.0]['n_partitions']})", x=0.01, ha="left", fontsize=11)
     fig.tight_layout()
     fig.savefig(out, dpi=160)
     plt.close(fig)

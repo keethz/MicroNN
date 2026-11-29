@@ -1,9 +1,9 @@
-"""Experiments for claims C1-C4 (unfiltered search, memory, build).
+"""Experiments for the speed, memory and build claims (unfiltered search, memory, build).
 
-  C1  latency vs recall@100 sweeping nprobe
-  C2  query-time memory: MicroNN vs in-memory IVF, as N grows
-  C3  MicroNN (disk) vs in-memory IVF latency at equal recall
-  C4  build memory vs N; partition-size balance with/without penalty
+  - latency vs recall@100 sweeping nprobe
+  - query-time memory: MicroNN vs in-memory IVF, as N grows
+  - MicroNN (disk) vs in-memory IVF latency at equal recall
+  - build memory vs N; partition-size balance with/without penalty
 
 Usage:
   .venv/bin/python -m bench.exp_search --dataset synthetic --n 100000
@@ -137,13 +137,13 @@ def main():
     ap.add_argument("--n", type=int, default=100_000)
     ap.add_argument("--n-query", type=int, default=200)
     ap.add_argument("--scaling", type=str, default="",
-                    help="comma-separated N values for C2/C4 scaling, e.g. 25000,50000,100000,200000")
+                    help="comma-separated N values for memory and build scaling, e.g. 25000,50000,100000,200000")
     ap.add_argument("--runs", type=int, default=3)
     args = ap.parse_args()
     os.makedirs(RESULTS, exist_ok=True)
     res = dict(dataset=args.dataset, n=args.n, k=K, builds=[], sweep=[], memory=[], scaling=[])
 
-    # C4: build with and without balance penalty
+    # Index build: with and without balance penalty
     for balance in (0.0, 1.0):
         b = run_in_subprocess(_build_worker, args.dataset, args.n, balance)
         print(f"[build] balance={balance} {b['seconds']:.1f}s k={b['n_partitions']} "
@@ -155,7 +155,7 @@ def main():
     gt = cached_ground_truth(f"{args.dataset}_{args.n}_{args.n_query}", base, queries, K)
     del base
 
-    # C1 + C3: latency/recall sweep, both systems, both balance settings
+    # Speed and disk vs memory: latency/recall sweep, both systems, both balance settings
     for balance in (0.0, 1.0):
         db = MicroNN.open(db_path(args.dataset, args.n, balance))
         mem = InMemoryIVF(db)
@@ -172,7 +172,7 @@ def main():
                       f"median={lat['median_ms']:.2f}ms p95={lat['p95_ms']:.2f}ms", flush=True)
         db.close()
 
-    # C2: query-time memory at an nprobe that reaches ~90% recall (MicroNN, balance=0)
+    # Query-time memory at an nprobe that reaches ~90% recall (MicroNN, balance=0)
     mn = [r for r in res["sweep"] if r["system"] == "micronn" and r["balance"] == 0.0]
     nprobe90 = next((r["nprobe"] for r in mn if r["recall"] >= 0.9), mn[-1]["nprobe"])
     res["nprobe90"] = nprobe90

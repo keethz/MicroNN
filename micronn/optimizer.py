@@ -1,8 +1,9 @@
-"""Selectivity estimation and pre- vs post-filter plan choice (PLAN.md section 4).
+"""Selectivity estimation and pre- vs post-filter plan choice.
 
 Baseline estimator (what the paper describes): per-column statistics combined under the
 **independence assumption**, sel(A AND B) = sel(A) * sel(B). Research extension A replaces
 `Estimator.filter_selectivity` with something correlation-aware.
+Contributor : Keerthana
 """
 import bisect
 import json
@@ -125,10 +126,10 @@ class Estimator:
         return 1.0 if s is None else s.selectivity(p, self.n_total)
 
     def filter_selectivity(self, f: Filter) -> float:
-        sel = 1.0
+        selectivity = 1.0
         for p in f:
-            sel *= self.pred_selectivity(p)
-        return sel
+            selectivity *= self.pred_selectivity(p)
+        return selectivity
 
     # persistence (stored in the meta table as JSON)
     def to_json(self) -> str:
@@ -177,27 +178,25 @@ class Optimizer:
         self.est = estimator
         self.cost = cost or CostModel()
         self.recall_guard = recall_guard
-
+        """this function decides which filtered search is better pre filter or post filer"""
+        
     def choose(self, f: Filter, k: int, nprobe: int, avg_partition: float,
                probed: Optional[Sequence[int]] = None) -> Plan:
-        """probed: partition ids a post-filter would scan. Estimators that implement
-        expected_matches(f, probed) then predict matches in those partitions directly
-        instead of assuming matches are spread evenly (sel * scanned)."""
-        sel = self.est.filter_selectivity(f)
+        selectivity = self.est.filter_selectivity(f)
         n = self.est.n_total
-        c_pre = sel * n * self.cost.point
+        cost_pre = selectivity * n * self.cost.point
         scanned = min(nprobe * avg_partition, n)
-        c_post = scanned * self.cost.scan
+        cost_post = scanned * self.cost.scan
         if probed is not None and hasattr(self.est, "expected_matches"):
             expected_matches = self.est.expected_matches(f, probed)
         else:
-            expected_matches = sel * scanned
+            expected_matches = selectivity * scanned
         if self.recall_guard > 0 and expected_matches < self.recall_guard * k:
-            return Plan("pre", sel, c_pre, c_post,
+            return Plan("pre", selectivity, cost_pre, cost_post,
                         f"post would find ~{expected_matches:.0f} < {self.recall_guard:g}k matches")
-        if c_pre <= c_post:
-            return Plan("pre", sel, c_pre, c_post, "cheaper")
-        return Plan("post", sel, c_pre, c_post, "cheaper")
+        if cost_pre <= cost_post:
+            return Plan("pre", selectivity, cost_pre, cost_post, "cheaper")
+        return Plan("post", selectivity, cost_pre, cost_post, "cheaper")
 
 
 def calibrate(db, n_samples: int = 20, seed: int = 0) -> CostModel:
@@ -228,3 +227,4 @@ def calibrate(db, n_samples: int = 20, seed: int = 0) -> CostModel:
         conn.execute("SELECT 1").fetchall()
     overhead = (time.perf_counter() - t) / len(vids)
     return CostModel(point=max(t_point - overhead, scan), scan=scan)
+    

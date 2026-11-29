@@ -1,4 +1,4 @@
-"""Batched query execution (PLAN.md section 5, claim C7).
+"""Batched query execution.
 
 Queries that probe the same partition share one scan of it and one matrix multiply:
     D = |x|^2 - 2 X Q^T + |q|^2      for all queries routed to that partition.

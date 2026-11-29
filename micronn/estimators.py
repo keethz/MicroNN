@@ -1,4 +1,4 @@
-"""Correlation-aware selectivity estimators (research extension A, PLAN.md section 10).
+"""Correlation-aware selectivity estimators (research extension A).
 
 The baseline `optimizer.Estimator` assumes (1) predicates on different columns are
 independent and (2) matching rows are spread evenly over partitions, so a post-filter scan

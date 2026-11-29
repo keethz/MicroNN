@@ -1,4 +1,4 @@
-"""Plots for results/filter_*.json (claims C5-C6).
+"""Plots for results/filter_*.json (pre- vs post-filtering and plan choice).
 
   .venv/bin/python -m bench.plot_filter results/filter_sift_1000000.json
 """
@@ -36,7 +36,7 @@ def selectivity_sweep(res, out):
     ax2.text(ax2.get_xlim()[0], 0.9, " 90% recall", va="bottom", color=INK2, fontsize=9)
     ax2.set_title("Recall", loc="left", fontsize=11)
     ax1.legend(frameon=False, loc="upper left")
-    fig.suptitle(f"C5/C6 — hybrid queries vs selectivity ({res['dataset']}, N={res['n']:,}, nprobe={res['nprobe']})",
+    fig.suptitle(f"Hybrid queries vs selectivity ({res['dataset']}, N={res['n']:,}, nprobe={res['nprobe']})",
                  x=0.01, ha="left", fontsize=11)
     fig.tight_layout()
     fig.savefig(out, dpi=160)

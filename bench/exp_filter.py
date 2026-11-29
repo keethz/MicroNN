@@ -1,7 +1,7 @@
-"""Experiments for claims C5-C6 (hybrid queries) on an existing unfiltered index.
+"""Experiments for the filtering claims (hybrid queries) on an existing unfiltered index.
 
-  C5  pre-filter: 100% recall, wins at low selectivity; post-filter wins at high selectivity
-  C6  the optimizer picks the right plan (vs best plan in hindsight), plus estimation accuracy
+  - pre-filter: 100% recall, wins at low selectivity; post-filter wins at high selectivity
+  - the optimizer picks the right plan (vs best plan in hindsight), plus estimation accuracy
       on filter types that do / do not satisfy the independence assumption
 
 Usage (after bench.exp_search has built data/db/sift_1000000_b0.0.sqlite):
@@ -142,11 +142,11 @@ def main():
 
     res = dict(dataset=args.dataset, n=args.n, nprobe=args.nprobe, k=K,
                cost_model=json.loads(db.store.get_meta("cost_model")), sweep=[], filters=[])
-    # C5 + C6: selectivity sweep on a uniform column
+    # Plan comparison and choice: selectivity sweep on a uniform column
     for s in SELECTIVITIES:
         res["sweep"].append(evaluate(db, base, queries, [lt("u", int(s * U_MAX))], f"u < {s:g}", attrs,
                                      args.nprobe, cost_only))
-    # C6: estimation accuracy across filter types
+    # Optimizer: estimation accuracy across filter types
     cat_vals = np.bincount(attrs["cat"], minlength=100)
     common, rare = int(cat_vals.argmax()), int(np.flatnonzero(cat_vals > 0)[-1])
     corr_v = int(np.bincount(attrs["corr"]).argmax())

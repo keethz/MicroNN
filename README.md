@@ -42,51 +42,51 @@ A paper's results are more trustworthy when someone else can reproduce them. Thi
 Each step writes JSON and a log to `results/`. Run them in this order, since later steps reuse databases built
 by earlier ones (under `data/db/`, about 4 GB in total).
 
-### C1–C4: speed, memory and index building
+### Speed, memory and index building
 
 ```bash
 .venv/bin/python -m bench.exp_search --dataset sift --n 1000000 --n-query 200 --scaling 125000,250000,500000,1000000
 ```
 
-| Claim | What the paper says | What we got on SIFT1M | Verdict |
-|---|---|---|---|
-| C1 | Top-100 at 90% recall in under 7 ms | 89% recall at 7.1 ms; 96% at 14.5 ms | Holds approximately |
-| C2 | About 10 MB of memory, about 100× less than an in-memory index | 10.8 MB vs 655 MB (61–86× less) | Holds |
-| C3 | Disk-resident latency is close to in-memory | About 7.5× slower at equal recall | Does not hold (in Python) |
-| C4 | Index builds in bounded memory with balanced partitions | Build peak 94 MiB; partition size spread (std) fell from 491 to 101, at some cost in recall | Holds |
+| Claim from the paper | What we got on SIFT1M | Verdict |
+|---|---|---|
+| Top-100 at 90% recall in under 7 ms | 89% recall at 7.1 ms; 96% at 14.5 ms | Holds approximately |
+| About 10 MB of memory, about 100× less than an in-memory index | 10.8 MB vs 655 MB (61–86× less) | Holds |
+| Disk-resident latency is close to in-memory | About 7.5× slower at equal recall | Does not hold (in Python) |
+| Index builds in bounded memory with balanced partitions | Build peak 94 MiB; partition size spread (std) fell from 491 to 101, at some cost in recall | Holds |
 
-### C5–C6: filtered search
+### Filtered search
 
 ```bash
 .venv/bin/python -m bench.exp_filter --dataset sift --n 1000000 --n-query 50
 ```
 
-| Claim | What the paper says | What we got on SIFT1M | Verdict |
-|---|---|---|---|
-| C5 | Pre-filtering is exact and wins for selective filters; post-filtering wins for broad ones | Pre-filter recall was 1.00 throughout; the two cross over at about 1% selectivity | Holds |
-| C6 | The optimizer picks the right plan | Within about 10% of the fastest plan, but recall was only 0.73–0.90 for filters matching 1–10% | Holds partially |
+| Claim from the paper | What we got on SIFT1M | Verdict |
+|---|---|---|
+| Pre-filtering is exact and wins for selective filters; post-filtering wins for broad ones | Pre-filter recall was 1.00 throughout; the two cross over at about 1% selectivity | Holds |
+| The optimizer picks the right plan | Within about 10% of the fastest plan, but recall was only 0.73–0.90 for filters matching 1–10% | Holds partially |
 
-### C7: batched queries
+### Batched queries
 
 ```bash
 .venv/bin/python -m bench.exp_batch --dataset sift --n 1000000
 ```
 
-| Claim | What the paper says | What we got on SIFT1M | Verdict |
-|---|---|---|---|
-| C7 | Batching 1024 queries cuts average latency by about 33% | Cut by 92% (nprobe 16) and 95% (nprobe 32), same recall | Holds, much stronger |
+| Claim from the paper | What we got on SIFT1M | Verdict |
+|---|---|---|
+| Batching 1024 queries cuts average latency by about 33% | Cut by 92% (nprobe 16) and 95% (nprobe 32), same recall | Holds, much stronger |
 
-### C8: updates
+### Updates
 
 ```bash
 .venv/bin/python -m bench.exp_updates --dataset sift --n 1000000
 ```
 
-| Claim | What the paper says | What we got on SIFT1M | Verdict |
-|---|---|---|---|
-| C8 | Updates through the delta store keep queries fast and correct | After adding 500K vectors: 10–28 ms with recall about 0.90 when merged; 230–237 ms if never merged | Holds, if the delta is merged |
+| Claim from the paper | What we got on SIFT1M | Verdict |
+|---|---|---|
+| Updates through the delta store keep queries fast and correct | After adding 500K vectors: 10–28 ms with recall about 0.90 when merged; 230–237 ms if never merged | Holds, if the delta is merged |
 
-### C9: transactions
+### Transactions
 
 This claim is checked by the unit tests rather than a benchmark script.
 
@@ -94,9 +94,9 @@ This claim is checked by the unit tests rather than a benchmark script.
 .venv/bin/python -m pytest -q
 ```
 
-| Claim | What the paper says | What we got  | Verdict |
-|---|---|---|---|
-| C9 | SQLite gives ACID transactions and consistent reads for free | Merges are crash-safe; concurrent reads were consistent only after we fixed a bug | Holds, but not "for free" |
+| Claim from the paper | What we got | Verdict |
+|---|---|---|
+| SQLite gives ACID transactions and consistent reads for free | Merges are crash-safe; concurrent reads were consistent only after we fixed a bug | Holds, but not "for free" |
 
 ### Research extension A: correlation-aware estimates
 

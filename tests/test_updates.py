@@ -166,3 +166,24 @@ d.merge_delta()
     assert all_vids(fresh) == before
     assert fresh.store.count() == (3000, 100)
     fresh.close()
+
+
+def test_insert_committed_just_before_build_locks_is_kept(tmp_path):
+    path = str(tmp_path / "race.sqlite")
+    rng = np.random.default_rng(0)
+    db = MicroNN.create(path, dim=8)
+    db.add(list(range(500)), rng.random((500, 8)))
+    other = MicroNN.open(path)
+    original = db.store.transaction
+
+    def insert_then_lock():
+        # Another connection commits after training, right before build() takes the write lock.
+        other.add([9999], rng.random((1, 8)))
+        return original()
+
+    db.store.transaction = insert_then_lock
+    db.build()
+    assert sum(db.store.count()) == 501
+    assert db.store.conn.execute("SELECT COUNT(*) FROM vectors WHERE vid = 9999").fetchone()[0] == 1
+    other.close()
+    db.close()

@@ -1,7 +1,7 @@
-"""Attribute predicates for hybrid queries (PLAN.md section 4).
+"""Attribute predicates for hybrid queries.
 
-A filter is a conjunction (AND) of simple predicates on attribute columns:
-    [eq("city", "Seattle"), between("year", 2019, 2021)]
+Contributor : Keerthana Sudheer
+
 """
 from dataclasses import dataclass
 from typing import Any, List, Sequence, Tuple
@@ -28,6 +28,23 @@ def isin(col, vs): return Pred(col, "IN", tuple(vs))
 def between(col, lo, hi): return Pred(col, "BETWEEN", (lo, hi))
 
 
+def matches(f: Filter, row: dict) -> bool:
+    """Evaluate in Python (used by tests and ground truth)."""
+    for p in f:
+        x = row[p.col]
+        if x is None:
+            return False
+        if p.op == "=" and not x == p.value: return False
+        if p.op == "<" and not x < p.value: return False
+        if p.op == "<=" and not x <= p.value: return False
+        if p.op == ">" and not x > p.value: return False
+        if p.op == ">=" and not x >= p.value: return False
+        if p.op == "IN" and x not in p.value: return False
+        if p.op == "BETWEEN" and not p.value[0] <= x <= p.value[1]: return False
+    return True
+
+
+
 def to_sql(f: Filter, alias: str, columns: Sequence[str]) -> Tuple[str, List[Any]]:
     """Translate to a parameterized WHERE fragment. Column names are checked against the
     schema (they cannot be bound as parameters), values are always bound."""
@@ -52,19 +69,3 @@ def to_sql(f: Filter, alias: str, columns: Sequence[str]) -> Tuple[str, List[Any
             parts.append(f"{c} {p.op} ?")
             params.append(p.value)
     return (" AND ".join(parts) or "1"), params
-
-
-def matches(f: Filter, row: dict) -> bool:
-    """Evaluate in Python (used by tests and ground truth)."""
-    for p in f:
-        x = row[p.col]
-        if x is None:
-            return False
-        if p.op == "=" and not x == p.value: return False
-        if p.op == "<" and not x < p.value: return False
-        if p.op == "<=" and not x <= p.value: return False
-        if p.op == ">" and not x > p.value: return False
-        if p.op == ">=" and not x >= p.value: return False
-        if p.op == "IN" and x not in p.value: return False
-        if p.op == "BETWEEN" and not p.value[0] <= x <= p.value[1]: return False
-    return True
