@@ -192,14 +192,14 @@ Every script also accepts `--dataset synthetic --n 100000` for a quick run witho
 
 ## Team contributions
 
-**Keerthana Sudheer** — _to fill in_
+Each of us ran the paper's experiments on one of its datasets and built one research extension on top of the re-implementation. The project proposal, the Milestone 1 status report, the final report, the slides and the demo were done by all three of us together.
 
-**Aishwarya Ramanath Shanbhag** — Designed and built research extension B, adaptive filtered search
-(`plan="adaptive"` in `micronn/index.py`), which decides between pre- and post-filtering while the query runs,
-together with its tests, experiment and analysis scripts, and a SIFT-like synthetic benchmark. Set up the GloVe-200
-dataset to match the paper, ran all of the paper's experiments and both research extensions on it, and documented
-the results. Made the benchmark scripts run on Windows. Wrote the project proposal and the Milestone 1 status report,
-and drew the architecture diagram.
+**Keerthana Sudheer** — Re-implemented MicroNN from the paper in Python and SQLite: the disk-resident storage layout, mini-batch k-means clustering, partition search, pre- and post-filter plans, the optimizer and cost model, batched queries, the delta store with merges and rebuilds, and snapshot-consistent transactions, along with the core test suite. Ran the paper's experiments on **SIFT1M** and built **research extension A**, correlation-aware selectivity estimation (column-group, sample and stratified estimators).
 
-**Anushka Siri Raghunandan** — _to fill in_
+**Aishwarya Ramanath Shanbhag** — Ran the paper's experiments and both research extensions on **GloVe-200** (1.18M vectors, the ANN-Benchmarks file that matches the paper's Table 2), and made the benchmark scripts run on Windows. Built **research extension B**, adaptive filtered search (`plan="adaptive"` in `micronn/index.py`), which decides between pre- and post-filtering while the query runs, with its tests, experiment and analysis scripts, a SIFT-like synthetic benchmark and the live demo script (`demo_adaptive.py`).
 
+**Anushka Siri Raghunandan** — Added **GIST1M** support, with a loader and a focused workflow on 100K and 200K subsets (`bench/exp_gist.py`), and ran the recall and extension A experiments on GIST. Built **research extension C**, recall-guided search, which uses what the scan has seen so far (distances, filter densities, match counts and top-k stability) to decide whether to keep scanning or switch to the exact pre-filter.
+
+## Use of AI tools
+
+We used an AI assistant (Claude) as a writing and coding aid. It helped us generate some of the diagrams, the presentation, the UML diagrams and parts of the code. Every part of the code was reviewed and tested by us, all experiments are our own runs, and we take full responsibility for the work.
