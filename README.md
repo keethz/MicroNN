@@ -1,5 +1,8 @@
 # MicroNN implementation
 
+**🎥 Demo video:** [Watch the recorded presentation and demo](https://drive.google.com/file/d/1OgIsj6epj1VzxJ_GpIC4D7tAgytQ5iWJ/view?usp=sharing) 
+**📊 Slides:** [CS257_MicroNN_Presentation.pdf](reports/CS257_MicroNN_Presentation.pdf)
+
 A scaled-down Python + SQLite re-implementation of *MicroNN: An On-device Disk-resident Updatable Vector Database* (Pound et al., SIGMOD-Companion '25), with experiments that test the paper's claims and two research extensions on filtered search: correlation-aware selectivity estimation (A) and adaptive filtered search (B).
 
 - [REPORT.md](REPORT.md) — the write-up for the re-implementation and research extension A (claims, results, verdicts)
