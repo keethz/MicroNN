@@ -4,12 +4,13 @@
 **📊 Slides:** [CS257_MicroNN_Presentation.pdf](reports/CS257_MicroNN_Presentation.pdf)
 **📄 Final report:** [CS257_Final_Report.pdf](reports/CS257_Final_Report.pdf)
 
-A scaled-down Python + SQLite re-implementation of *MicroNN: An On-device Disk-resident Updatable Vector Database* (Pound et al., SIGMOD-Companion '25), with experiments that test the paper's claims and two research extensions on filtered search: correlation-aware selectivity estimation (A) and adaptive filtered search (B).
+A scaled-down Python + SQLite re-implementation of *MicroNN: An On-device Disk-resident Updatable Vector Database* (Pound et al., SIGMOD-Companion '25), with experiments that test the paper's claims and three research extensions on filtered search: correlation-aware selectivity estimation (A), adaptive filtered search (B) and recall-guided search (C).
 
 - [REPORT.md](REPORT.md) — the write-up for the re-implementation and research extension A (claims, results, verdicts)
 - [results/NOTES.md](results/NOTES.md) — running lab notes, including bugs found along the way
 - [results/adaptive_sift_1000000_report.md](results/adaptive_sift_1000000_report.md) — adaptive filtered search on SIFT1M (research extension B)
 - [results/adaptive_synthetic-sift_100000_report.md](results/adaptive_synthetic-sift_100000_report.md) — the same experiment on synthetic data
+- [extensions/recall_guided/](extensions/recall_guided/) — recall-guided search on GIST (research extension C)
 
 ## What is MicroNN?
 
@@ -39,7 +40,7 @@ A paper's results are more trustworthy when someone else can reproduce them. Thi
 
 1. **Re-implements MicroNN** from the paper's description, in Python and SQLite.
 2. **Tests nine of its claims**, mainly on SIFT1M (1 million vectors). Six hold, one holds approximately, one holds partially and one does not hold in our Python version. For example, a search used about 10 MB of memory at 1 million vectors, and we found that it must read a consistent snapshot to stay correct during merges. See [REPORT.md](REPORT.md).
-3. **Goes beyond the paper** on filtered search, where its optimizer assumes filter conditions are independent. Real attributes are often related, which can mislead the choice of plan. Extension A estimates how many items match with correlation in mind. Extension B adapts the search while it runs, On SIFT1M it reached near-exact recall (0.999 or higher) faster than always filtering first, though slower than the optimizer's quicker, less accurate settings.
+3. **Goes beyond the paper** on filtered search, where its optimizer assumes filter conditions are independent. Real attributes are often related, which can mislead the choice of plan. Extension A estimates how many items match with correlation in mind. Extension B adapts the search while it runs. On SIFT1M it reached near-exact recall (0.999 or higher) faster than always filtering first, though slower than the optimizer's quicker, less accurate settings.
 
 ## Setup
 
